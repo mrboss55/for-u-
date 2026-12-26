@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08050a">
+<title>For you ♡</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08050a}body{font-family:Georgia,serif}canvas{display:block;width:100vw;height:100svh} .caption{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:#f7dce5;font:italic 15px Georgia,serif;letter-spacing:2px;text-shadow:0 0 14px #ff315b88;pointer-events:none;opacity:.9}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A bouquet of animated red roses with a For you tag"></canvas>
+<div class="caption">made with love ♡</div>
+<script>
+(() => {
+ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+ let W=0,H=0,D=1,t=0,petals=[];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);petals=Array.from({length:34},()=>({x:rand(0,W),y:rand(0,H),s:rand(3,8),v:rand(.25,1),r:rand(0,7),w:rand(-.025,.025),a:rand(.3,.8)}));}
+ addEventListener('resize',resize);resize();
+ function glow(x,y,r,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ function petal(x,y,rx,ry,rot,c1,c2){ctx.save();ctx.translate(x,y);ctx.rotate(rot);let g=ctx.createRadialGradient(-rx*.25,-ry*.35,1,0,0,Math.max(rx,ry)*1.2);g.addColorStop(0,c1);g.addColorStop(.62,c2);g.addColorStop(1,'#390713');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,ry*.78);ctx.bezierCurveTo(-rx*1.25,ry*.25,-rx*.92,-ry*1.08,0,-ry);ctx.bezierCurveTo(rx*.92,-ry*1.08,rx*1.25,ry*.25,0,ry*.78);ctx.fill();ctx.strokeStyle='rgba(255,190,195,.18)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();}
+ function rose(x,y,s,phase){ctx.save();ctx.translate(x,y);ctx.scale(s,s);let sway=Math.sin(t*.7+phase)*.035;ctx.rotate(sway);
+  // calyx and layered petals
+  ctx.fillStyle='#174d31';ctx.beginPath();ctx.ellipse(0,15,13,6,-.2,0,Math.PI*2);ctx.fill();
+  for(let layer=0;layer<3;layer++){let n=layer===0?7:layer===1?6:5,rad=[12,8,4][layer],rx=[13,10,7][layer],ry=[18,14,10][layer];for(let i=0;i<n;i++){let a=i*Math.PI*2/n+layer*.38+phase;petal(Math.cos(a)*rad,Math.sin(a)*rad*.58,rx,ry,a+Math.PI/2,layer===2?'#ff9aa8':layer===1?'#ff526d':'#e51d43',layer===2?'#d20d36':layer===1?'#a9082b':'#71051d');}}
+  // curled center
+  ctx.strokeStyle='#ff9aa7';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,4.4,.25,Math.PI*1.72);ctx.stroke();ctx.strokeStyle='#8d0828';ctx.lineWidth=2;ctx.beginPath();ctx.arc(1,1,2.4,0,Math.PI*1.6);ctx.stroke();
+  ctx.restore();}
+ function leaf(x,y,angle,s){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);let g=ctx.createLinearGradient(-16,-8,16,8);g.addColorStop(0,'#0d3928');g.addColorStop(.5,'#347d4b');g.addColorStop(1,'#0b281d');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-20,0);ctx.quadraticCurveTo(-4,-17,20,0);ctx.quadraticCurveTo(-5,16,-20,0);ctx.fill();ctx.strokeStyle='#78a86d';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();ctx.restore();}
+ function stem(x1,y1,x2,y2){ctx.strokeStyle='#235a38';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2+8,y1+35,x2,y2);ctx.stroke();leaf(x1-9,y1+28,-.7,.72);leaf(x1+10,y1+48,.55,.65);}
+ function drawBouquet(){let cx=W/2,base=H*.78,scale=Math.min(W/390,H/760,1.18);ctx.save();ctx.translate(cx,base);ctx.scale(scale,scale);
+  // soft aura
+  glow(0,-220,230,'rgba(130,9,34,.22)');
+  // bouquet stems
+  const flowers=[[-112,-342,.88],[-55,-390,1.02],[8,-410,1.08],[70,-382,.98],[120,-335,.84],[-88,-275,.9],[-28,-300,1.02],[42,-294,.98],[92,-265,.88],[0,-235,.92]];
+  flowers.forEach(([x,y,s],i)=>stem(x*.45,y+28, x*.25, -35));
+  // wrapper behind flowers
+  let wrap=ctx.createLinearGradient(-150,-245,150,20);wrap.addColorStop(0,'#f2d9df');wrap.addColorStop(.48,'#b78b9b');wrap.addColorStop(1,'#f0d6dc');ctx.fillStyle=wrap;ctx.beginPath();ctx.moveTo(-145,-245);ctx.quadraticCurveTo(-90,-215,0,-225);ctx.quadraticCurveTo(90,-215,145,-245);ctx.lineTo(82,12);ctx.quadraticCurveTo(0,58,-82,12);ctx.closePath();ctx.fill();ctx.strokeStyle='#f9e9ed';ctx.lineWidth=2;ctx.stroke();
+  // wrapper folds
+  ctx.strokeStyle='rgba(255,245,248,.35)';ctx.lineWidth=2;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*35,-220);ctx.quadraticCurveTo(i*30,-70,i*24,28);ctx.stroke();}
+  // leaves and roses
+  [[-120,-278,-.8,1.1],[-95,-230,-.4,.9],[-55,-252,-1.1,1],[-20,-225,-.4,.8],[38,-245,.6,1],[82,-250,.9,1.05],[116,-285,.65,1.1],[65,-205,.3,.8],[-100,-315,-.5,.85]].forEach(a=>leaf(...a));
+  flowers.forEach(([x,y,s],i)=>rose(x,y,s,i*1.7));
+  // ribbon around the bouquet
+  ctx.fillStyle='#9b1838';ctx.beginPath();ctx.moveTo(-65,-5);ctx.quadraticCurveTo(0,12,65,-5);ctx.lineTo(58,22);ctx.quadraticCurveTo(0,39,-58,22);ctx.closePath();ctx.fill();ctx.strokeStyle='#f4b6c3';ctx.lineWidth=1.5;ctx.stroke();
+  // bow loops and tails
+  ctx.fillStyle='#c52b4d';ctx.strokeStyle='#f5c2cb';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(-35,2,29,15,-.35,0,Math.PI*2);ctx.ellipse(35,2,29,15,.35,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(-27,67);ctx.lineTo(-4,57);ctx.lineTo(0,10);ctx.moveTo(8,8);ctx.lineTo(29,65);ctx.lineTo(5,56);ctx.lineTo(0,10);ctx.fill();ctx.stroke();ctx.fillStyle='#f1a7b7';ctx.beginPath();ctx.arc(0,7,9,0,Math.PI*2);ctx.fill();
+  // hanging tag
+  ctx.save();ctx.translate(85,42);ctx.rotate(.12);ctx.fillStyle='#f5e8e6';ctx.strokeStyle='#c99ba5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(76,5);ctx.lineTo(69,73);ctx.lineTo(-9,65);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#a32b47';ctx.font='italic 16px Georgia';ctx.textAlign='center';ctx.fillText('For you',33,37);ctx.fillStyle='#c85b72';ctx.font='13px Georgia';ctx.fillText('♡',33,54);ctx.restore();
+  ctx.restore();}
+ function frame(){t+=.016;ctx.clearRect(0,0,W,H);let bg=ctx.createRadialGradient(W*.5,H*.42,10,W*.5,H*.5,Math.max(W,H)*.78);bg.addColorStop(0,'#24101b');bg.addColorStop(.55,'#100912');bg.addColorStop(1,'#050308');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // distant twinkles
+  for(let i=0;i<22;i++){let x=(i*137.5+Math.sin(t*.25+i)*18)%W,y=(i*83.7)%H;let a=.18+.25*(.5+.5*Math.sin(t*1.8+i));ctx.fillStyle=`rgba(255,190,205,${a})`;ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill();}
+  drawBouquet();
+  petals.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t+p.r)*.55;p.r+=p.w;if(p.y>H+15){p.y=-15;p.x=rand(0,W)}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=p.a;let g=ctx.createLinearGradient(-p.s,0,p.s,p.s);g.addColorStop(0,'#ff9aaa');g.addColorStop(1,'#a90e34');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,p.s*.55,p.s,0,0,Math.PI*2);ctx.fill();ctx.restore();});
+  requestAnimationFrame(frame);}
+ frame();
+})();
+</script>
+</body>
+</html>
